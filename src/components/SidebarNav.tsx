@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase";
@@ -36,6 +37,23 @@ export default function SidebarNav() {
         <button onClick={() => setOpen(false)} aria-label="Close menu" className="self-end text-oxford/50 mb-8">
           ✕
         </button>
+
+        <Link
+          href="/dashboard"
+          onClick={() => setOpen(false)}
+          className="rounded-xl px-4 py-3 text-oxford font-heading hover:bg-primary/10 transition-colors"
+        >
+          Home
+        </Link>
+
+        <Link
+          href="/roadmap"
+          onClick={() => setOpen(false)}
+          className="rounded-xl px-4 py-3 text-oxford font-heading hover:bg-primary/10 transition-colors mb-4"
+        >
+          Learning Journey
+        </Link>
+
         <button
           onClick={handleLogout}
           className="mt-auto rounded-full bg-accent text-white font-heading py-3 hover:opacity-90 transition-opacity"

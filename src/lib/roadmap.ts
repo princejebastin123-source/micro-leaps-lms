@@ -6,18 +6,17 @@ type LessonView =
       id: string;
       title: string;
       status: "unlocked" | "completed";
+      description: string | null;
       masteryGoalPct: number;
       videoUrl: string | null;
       iDoUrl: string | null;
       weDoUrl: string | null;
       youDoUrl: string | null;
+      bestScore: number | null;
     };
 
 export async function getStudentRoadmap(studentId: string) {
-  const student = await prisma.student.findUnique({
-    where: { id: studentId },
-    include: { group: true },
-  });
+  const student = await prisma.student.findUnique({ where: { id: studentId } });
   if (!student) return [];
 
   const cycles = await prisma.cycle.findMany({ orderBy: { number: "asc" } });
@@ -29,9 +28,7 @@ export async function getStudentRoadmap(studentId: string) {
       cycle: true,
       lessons: {
         orderBy: { orderIndex: "asc" },
-        include: {
-          progress: { where: { studentId: student.id } },
-        },
+        include: { progress: { where: { studentId: student.id } } },
       },
     },
   });
@@ -46,31 +43,20 @@ export async function getStudentRoadmap(studentId: string) {
         const progress = lesson.progress[0];
         const isCompleted = progress?.status === "completed";
         const isUnlocked = previousCompleted && !isCompleted;
-
         previousCompleted = isCompleted;
 
-        if (isCompleted) {
+        if (isCompleted || isUnlocked) {
           return {
             id: lesson.id,
             title: lesson.title,
-            status: "completed",
+            status: isCompleted ? "completed" : "unlocked",
+            description: lesson.description,
             masteryGoalPct: lesson.masteryGoalPct,
             videoUrl: lesson.videoUrl,
             iDoUrl: lesson.iDoUrl,
             weDoUrl: lesson.weDoUrl,
             youDoUrl: lesson.youDoUrl,
-          };
-        }
-        if (isUnlocked) {
-          return {
-            id: lesson.id,
-            title: lesson.title,
-            status: "unlocked",
-            masteryGoalPct: lesson.masteryGoalPct,
-            videoUrl: lesson.videoUrl,
-            iDoUrl: lesson.iDoUrl,
-            weDoUrl: lesson.weDoUrl,
-            youDoUrl: lesson.youDoUrl,
+            bestScore: progress?.bestScore ?? null,
           };
         }
         return { id: lesson.id, title: lesson.title, status: "locked" };

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase";
 const NAV_ITEMS = [
   { label: "Learning Journey", href: "/admin/learning-journey" },
   { label: "Students", href: "/admin/students" },
+  { label: "Data Overview", href: "/admin/data-overview" },
 ];
 
 export default function AdminSidebar() {

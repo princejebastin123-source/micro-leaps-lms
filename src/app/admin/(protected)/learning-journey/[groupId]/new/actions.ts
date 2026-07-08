@@ -10,6 +10,7 @@ export async function createLessonAction(formData: FormData) {
   let subjectId = formData.get("subjectId") as string;
   const newSubjectName = (formData.get("newSubjectName") as string)?.trim();
   const title = formData.get("title") as string;
+  const description = (formData.get("description") as string) || null;
   const orderIndex = Number(formData.get("orderIndex"));
   const videoUrl = (formData.get("videoUrl") as string) || null;
   const iDoUrl = (formData.get("iDoUrl") as string) || null;
@@ -32,7 +33,6 @@ export async function createLessonAction(formData: FormData) {
     allCycleIds.map((cycleId) => ({ groupId, cycleId }))
   );
 
-  await createLessonForTargets({ subjectId, title, orderIndex, videoUrl, iDoUrl, weDoUrl, youDoUrl, targets });
-
+  await createLessonForTargets({ subjectId, title, description, orderIndex, videoUrl, iDoUrl, weDoUrl, youDoUrl, targets });
   redirect(`/admin/learning-journey/${currentGroupId}`);
 }

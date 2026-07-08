@@ -57,6 +57,11 @@ export default async function NewLessonPage({ params }: { params: Promise<{ grou
         </div>
 
         <div className="flex flex-col gap-2">
+  <label className="font-heading text-sm text-oxford">Short Description</label>
+  <textarea name="description" rows={2} className="rounded-xl border-2 border-primary/20 px-4 py-2" />
+</div>
+
+        <div className="flex flex-col gap-2">
           <label className="font-heading text-sm text-oxford">Video Link</label>
           <input type="url" name="videoUrl" className="rounded-xl border-2 border-primary/20 px-4 py-2" />
         </div>

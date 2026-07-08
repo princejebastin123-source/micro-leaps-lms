@@ -11,6 +11,7 @@ export async function updateLessonAction(formData: FormData) {
     where: { id: lessonId },
     data: {
       title: formData.get("title") as string,
+      description: (formData.get("description") as string) || null,
       orderIndex: Number(formData.get("orderIndex")),
       videoUrl: (formData.get("videoUrl") as string) || null,
       iDoUrl: (formData.get("iDoUrl") as string) || null,

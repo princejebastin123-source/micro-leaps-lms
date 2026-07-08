@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 interface CreateLessonInput {
   subjectId: string;
   title: string;
+  description?: string | null;
   orderIndex: number;
   videoUrl?: string | null;
   iDoUrl?: string | null;
@@ -38,6 +39,7 @@ export async function createLessonForTargets(input: CreateLessonInput) {
       },
       update: {
         title: input.title,
+        description: input.description ?? null,
         videoUrl: input.videoUrl ?? null,
         iDoUrl: input.iDoUrl ?? null,
         weDoUrl: input.weDoUrl ?? null,
@@ -46,6 +48,7 @@ export async function createLessonForTargets(input: CreateLessonInput) {
       create: {
         groupCurriculumId: groupCurriculum.id,
         title: input.title,
+        description: input.description ?? null,
         orderIndex: input.orderIndex,
         videoUrl: input.videoUrl ?? null,
         iDoUrl: input.iDoUrl ?? null,

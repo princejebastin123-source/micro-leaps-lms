@@ -61,6 +61,7 @@ model Lesson {
   groupCurriculumId String
   groupCurriculum   GroupCurriculum   @relation(fields: [groupCurriculumId], references: [id])
   title             String
+  description       String?
   orderIndex        Int
   masteryGoalPct Int @default(80)
   videoUrl          String?

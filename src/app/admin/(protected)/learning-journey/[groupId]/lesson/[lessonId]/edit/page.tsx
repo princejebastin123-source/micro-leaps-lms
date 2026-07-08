@@ -21,6 +21,11 @@ export default async function EditLessonPage({ params }: { params: Promise<{ gro
           <label className="font-heading text-sm text-oxford">Lesson Title</label>
           <input type="text" name="title" defaultValue={lesson.title} required className="rounded-xl border-2 border-primary/20 px-4 py-2" />
         </div>
+<div className="flex flex-col gap-2">
+  <label className="font-heading text-sm text-oxford">Short Description</label>
+  <textarea name="description" rows={2} defaultValue={lesson.description ?? ""} className="rounded-xl border-2 border-primary/20 px-4 py-2" />
+</div>
+
         <div className="flex flex-col gap-2">
           <label className="font-heading text-sm text-oxford">Video Link</label>
           <input type="url" name="videoUrl" defaultValue={lesson.videoUrl ?? ""} className="rounded-xl border-2 border-primary/20 px-4 py-2" />

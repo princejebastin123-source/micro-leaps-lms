@@ -37,51 +37,78 @@ export default async function RoadmapPage() {
                       <span className="transition-transform group-open/subject:rotate-90">›</span>
                     </summary>
 
-                    <ul className="px-3 pb-3 flex flex-col gap-2">
-                      {subject.lessons.map((lesson) => (
-                        <li
-                          key={lesson.id}
-                          className={`rounded-2xl px-4 py-3 text-sm ${
-                            lesson.status === "completed"
-                              ? "bg-jellyfish/20 text-oxford"
-                              : lesson.status === "unlocked"
-                              ? "bg-accent/20 text-oxford font-semibold"
-                              : "bg-oxford/5 text-oxford/40"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            {lesson.status === "completed" && "✓"}
-                            {lesson.status === "locked" && "🔒"}
-                            {lesson.title}
-                          </div>
+                    <div className="px-3 pb-3 flex flex-col gap-4">
+  {subject.lessons.map((lesson) => {
+    const displayStatus =
+      lesson.status === "locked"
+        ? "Locked"
+        : lesson.status === "completed"
+        ? "Completed"
+        : lesson.bestScore !== null
+        ? "Try again"
+        : "Open";
 
-                          {lesson.status !== "locked" && (
-                            <div className="flex flex-wrap gap-3 mt-2 text-xs">
-                              {lesson.videoUrl && (
-                                <a href={lesson.videoUrl} target="_blank" className="underline text-primary">
-                                  Video
-                                </a>
-                              )}
-                              {lesson.iDoUrl && (
-                                <a href={lesson.iDoUrl} target="_blank" className="underline text-primary">
-                                  I Do
-                                </a>
-                              )}
-                              {lesson.weDoUrl && (
-                                <a href={lesson.weDoUrl} target="_blank" className="underline text-primary">
-                                  We Do
-                                </a>
-                              )}
-                              {lesson.youDoUrl && (
-                                <a href={lesson.youDoUrl} target="_blank" className="underline text-primary">
-                                  You Do
-                                </a>
-                              )}
-                            </div>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+    return (
+      <div key={lesson.id} className="bg-white rounded-2xl p-4">
+        <p className="font-heading text-oxford mb-1">{lesson.title}</p>
+        {lesson.status !== "locked" && lesson.description && (
+          <p className="text-oxford/60 text-sm mb-3">{lesson.description}</p>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm border border-oxford/10 rounded-xl overflow-hidden table-fixed">
+  <thead>
+    <tr className="text-left text-oxford/50 text-xs bg-ivory">
+      <th className="px-3 py-2 border-b border-oxford/10 w-1/6">Video</th>
+      <th className="px-3 py-2 border-b border-oxford/10 w-1/6">I Do</th>
+      <th className="px-3 py-2 border-b border-oxford/10 w-1/6">We Do</th>
+      <th className="px-3 py-2 border-b border-oxford/10 w-1/6">Exit Slip</th>
+      <th className="px-3 py-2 border-b border-oxford/10 w-1/6">Status</th>
+      <th className="px-3 py-2 border-b border-oxford/10 w-1/6">Score</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td className="px-3 py-3 border-r border-oxford/5">
+        {lesson.status !== "locked" && lesson.videoUrl ? (
+          <a href={lesson.videoUrl} target="_blank" className="underline text-primary">Click here</a>
+        ) : "—"}
+      </td>
+      <td className="px-3 py-3 border-r border-oxford/5">
+        {lesson.status !== "locked" && lesson.iDoUrl ? (
+          <a href={lesson.iDoUrl} target="_blank" className="underline text-primary">Click here</a>
+        ) : "—"}
+      </td>
+      <td className="px-3 py-3 border-r border-oxford/5">
+        {lesson.status !== "locked" && lesson.weDoUrl ? (
+          <a href={lesson.weDoUrl} target="_blank" className="underline text-primary">Click here</a>
+        ) : "—"}
+      </td>
+      <td className="px-3 py-3 border-r border-oxford/5">
+        {lesson.status !== "locked" && lesson.youDoUrl ? (
+          <a href={lesson.youDoUrl} target="_blank" className="underline text-primary">Click here</a>
+        ) : "—"}
+      </td>
+      <td className="px-3 py-3 border-r border-oxford/5 font-semibold">
+        <span className={
+          displayStatus === "Completed" ? "text-jellyfish" :
+          displayStatus === "Try again" ? "text-accent" :
+          displayStatus === "Locked" ? "text-oxford/40" : "text-primary"
+        }>
+          {displayStatus}
+        </span>
+      </td>
+      <td className="px-3 py-3">
+        {lesson.status !== "locked" && lesson.bestScore !== null ? `${Math.round(lesson.bestScore)}%` : "—"}
+      </td>
+    </tr>
+  </tbody>
+</table>
+        </div>
+      </div>
+    );
+  })}
+</div>
                   </details>
                 ))
               )}
