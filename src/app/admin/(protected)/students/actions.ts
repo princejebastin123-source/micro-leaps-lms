@@ -1,0 +1,71 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { createAdminClient } from "@/lib/supabase-admin";
+
+export async function createStudent(studentId: string, name: string, groupId: string, password: string) {
+  const admin = createAdminClient();
+  const email = `${studentId.toLowerCase()}@students.microleaps.internal`;
+
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+
+  if (error || !data.user) {
+    return { success: false, studentId, message: error?.message ?? "Unknown error" };
+  }
+
+  await prisma.student.create({
+    data: { studentId, name, groupId, authUserId: data.user.id },
+  });
+
+  return { success: true, studentId, message: "Created" };
+}
+
+export async function createStudentAction(formData: FormData) {
+  const studentId = formData.get("studentId") as string;
+  const name = formData.get("name") as string;
+  const groupId = formData.get("groupId") as string;
+  const password = formData.get("password") as string;
+
+  const result = await createStudent(studentId, name, groupId, password);
+  if (!result.success) {
+    throw new Error(result.message);
+  }
+
+  redirect("/admin/students");
+}
+
+export async function bulkCreateStudentsAction(formData: FormData) {
+  const csvText = formData.get("csvText") as string;
+  const rows = csvText
+    .split("\n")
+    .map((r) => r.trim())
+    .filter(Boolean);
+
+  const results: { studentId: string; success: boolean; message: string }[] = [];
+
+  for (const row of rows) {
+    const [studentId, name, groupName, password] = row.split(",").map((c) => c.trim());
+    if (!studentId || !name || !groupName || !password) {
+      results.push({ studentId: studentId || "(blank)", success: false, message: "Missing a column" });
+      continue;
+    }
+
+    const group = await prisma.group.findUnique({ where: { name: groupName } });
+    if (!group) {
+      results.push({ studentId, success: false, message: `Unknown group "${groupName}"` });
+      continue;
+    }
+
+    const result = await createStudent(studentId, name, group.id, password);
+    results.push({ studentId, success: result.success, message: result.message });
+  }
+
+  revalidatePath("/admin/students");
+  return results;
+}

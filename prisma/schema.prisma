@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model Group {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  sortOrder Int
+  createdAt DateTime  @default(now())
+  students  Student[]
+  groupCurricula GroupCurriculum[]
+}
+
+model Cycle {
+  id        String   @id @default(uuid())
+  number    Int      @unique
+  startDate DateTime
+  endDate   DateTime
+  groupCurricula GroupCurriculum[]
+}
+
+model Subject {
+  id   String @id @default(uuid())
+  name String @unique
+  groupCurricula GroupCurriculum[]
+}
+model Student {
+  id         String   @id @default(uuid())
+  studentId  String   @unique
+  name       String
+  authUserId String   @unique
+  groupId    String
+  group      Group    @relation(fields: [groupId], references: [id])
+  createdAt  DateTime @default(now())
+  progress StudentLessonProgress[]
+}
+model GroupCurriculum {
+  id        String   @id @default(uuid())
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id])
+  cycleId   String
+  cycle     Cycle    @relation(fields: [cycleId], references: [id])
+  subjectId String
+  subject   Subject  @relation(fields: [subjectId], references: [id])
+  lessons   Lesson[]
+
+  @@unique([groupId, cycleId, subjectId])
+}
+
+model Lesson {
+  id                String            @id @default(uuid())
+  groupCurriculumId String
+  groupCurriculum   GroupCurriculum   @relation(fields: [groupCurriculumId], references: [id])
+  title             String
+  orderIndex        Int
+  masteryGoalPct Int @default(80)
+  videoUrl          String?
+  iDoUrl            String?
+  weDoUrl           String?
+  youDoUrl          String?
+  progress          StudentLessonProgress[]
+  @@unique([groupCurriculumId, orderIndex])
+}
+
+model StudentLessonProgress {
+  id        String   @id @default(uuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id])
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+  status    String   @default("locked")
+  bestScore Float?
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, lessonId])
+}
+model Teacher {
+  id         String   @id @default(uuid())
+  authUserId String   @unique
+  name       String
+  email      String   @unique
+  createdAt  DateTime @default(now())
+}
