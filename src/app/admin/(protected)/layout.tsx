@@ -6,10 +6,10 @@ import AdminSidebar from "@/components/AdminSidebar";
 export default async function AdminProtectedLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect("/login");
 
   const teacher = await prisma.teacher.findUnique({ where: { authUserId: user.id } });
-  if (!teacher) redirect("/admin/login");
+  if (!teacher) redirect("/login");
 
   return (
     <div className="min-h-screen bg-background">

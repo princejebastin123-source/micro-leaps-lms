@@ -109,6 +109,17 @@ await prisma.teacher.upsert({
   },
 });
 
+await prisma.teacher.upsert({
+  where: { email: "sakhi@seekhshala.org" },
+  update: {},
+  create: {
+    authUserId: "f2532e44-d831-40b7-bd2a-5c248e9bee0c",
+    name: "Sakhi Sinha",
+    email: "sakhi@seekhshala.org",
+  },
+});
+
+
   console.log("Seed data inserted successfully.");
 }
 

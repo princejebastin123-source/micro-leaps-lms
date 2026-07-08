@@ -5,99 +5,147 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase";
 
+function StaffIcon() {
+  return (
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="16" r="8" className="fill-oxford" />
+      <path d="M8 42c0-9 7-15 16-15s16 6 16 15" className="fill-oxford" />
+    </svg>
+  );
+}
+
+function StudentIcon() {
+  return (
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+      <circle cx="24" cy="14" r="7" className="fill-primary" />
+      <path d="M10 42c0-8 6-13 14-13s14 5 14 13" className="fill-primary" />
+      <rect x="16" y="10" width="16" height="4" rx="2" className="fill-accent" />
+    </svg>
+  );
+}
+
 export default function LoginPage() {
-  const [studentId, setStudentId] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  const [staffEmail, setStaffEmail] = useState("");
+  const [staffPassword, setStaffPassword] = useState("");
+  const [staffError, setStaffError] = useState("");
+  const [staffLoading, setStaffLoading] = useState(false);
 
+  const [studentId, setStudentId] = useState("");
+  const [studentPassword, setStudentPassword] = useState("");
+  const [studentError, setStudentError] = useState("");
+  const [studentLoading, setStudentLoading] = useState(false);
+
+  async function handleStaffLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setStaffError("");
+    setStaffLoading(true);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithPassword({ email: staffEmail, password: staffPassword });
+    setStaffLoading(false);
+    if (error) {
+      setStaffError("Incorrect email or password.");
+      return;
+    }
+    router.push("/admin");
+  }
+
+  async function handleStudentLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setStudentError("");
+    setStudentLoading(true);
     const supabase = createClient();
     const email = `${studentId.toLowerCase()}@students.microleaps.internal`;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-    setLoading(false);
+    const { error } = await supabase.auth.signInWithPassword({ email, password: studentPassword });
+    setStudentLoading(false);
     if (error) {
-      setError("Incorrect Student ID or password.");
+      setStudentError("Incorrect Student ID or password.");
       return;
     }
     router.push("/dashboard");
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-background px-4 relative overflow-hidden">
-      <div className="absolute -top-16 -left-16 w-64 h-64 rounded-full bg-jellyfish/25 blur-3xl" />
-      <div className="absolute -bottom-16 -right-16 w-64 h-64 rounded-full bg-butterscotch/25 blur-3xl" />
-
+    <main className="min-h-screen flex flex-col md:flex-row">
       <Image
         src="/Logo_-_Mid_blue__1_.png"
         alt="Micro Leaps"
-        width={180}
-        height={90}
-        className="mb-4 relative z-10"
-        priority
+        width={120}
+        height={60}
+        className="absolute top-4 right-4 z-10"
       />
 
-      <div className="flex gap-2 mb-6 relative z-10">
-        <span className="w-2.5 h-2.5 rounded-full bg-primary" />
-        <span className="w-2.5 h-2.5 rounded-full bg-accent" />
-        <span className="w-2.5 h-2.5 rounded-full bg-jellyfish" />
-      </div>
+      <section className="flex-1 flex flex-col items-center justify-center bg-white px-6 py-16">
+        <StaffIcon />
+        <h1 className="font-heading text-2xl text-oxford mt-4 mb-8">Staff Log In</h1>
 
-      <h1 className="font-heading text-3xl text-primary mb-8 relative z-10">
-        Student Log In
-      </h1>
-
-      <form
-        onSubmit={handleLogin}
-        className="relative z-10 w-full max-w-sm bg-white rounded-3xl shadow-xl p-8 flex flex-col gap-5"
-      >
-        <div className="flex flex-col gap-2">
-          <label htmlFor="studentId" className="font-heading text-sm text-oxford">
-            Student ID
-          </label>
+        <form onSubmit={handleStaffLogin} className="w-full max-w-xs flex flex-col gap-4">
           <input
-            id="studentId"
-            type="text"
-            value={studentId}
-            onChange={(e) => setStudentId(e.target.value)}
-            placeholder="ML160"
+            type="email"
+            placeholder="Email"
+            value={staffEmail}
+            onChange={(e) => setStaffEmail(e.target.value)}
             required
-            className="rounded-full border-2 border-primary/20 px-5 py-3 text-oxford focus:outline-none focus:border-primary transition-colors"
+            className="rounded-full border-2 border-oxford/20 px-5 py-3 text-oxford focus:outline-none focus:border-oxford transition-colors"
           />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="password" className="font-heading text-sm text-oxford">
-            Password
-          </label>
           <input
-            id="password"
             type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            value={staffPassword}
+            onChange={(e) => setStaffPassword(e.target.value)}
             required
-            className="rounded-full border-2 border-primary/20 px-5 py-3 text-oxford focus:outline-none focus:border-primary transition-colors"
+            className="rounded-full border-2 border-oxford/20 px-5 py-3 text-oxford focus:outline-none focus:border-oxford transition-colors"
           />
+          {staffError && <p className="text-accent text-sm text-center font-medium">{staffError}</p>}
+          <button
+            type="submit"
+            disabled={staffLoading}
+            className="rounded-full bg-oxford text-white font-heading text-lg py-3 hover:opacity-90 transition-opacity disabled:opacity-60"
+          >
+            {staffLoading ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+      </section>
+
+      <div className="hidden md:block w-px bg-oxford/10" />
+
+      <section className="flex-1 flex flex-col items-center justify-center bg-background px-6 py-16 relative overflow-hidden">
+        <div className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-jellyfish/25 blur-3xl" />
+        <div className="absolute -bottom-16 -left-16 w-64 h-64 rounded-full bg-butterscotch/25 blur-3xl" />
+
+        <div className="relative z-10 flex flex-col items-center">
+          <StudentIcon />
+          <h1 className="font-heading text-2xl text-primary mt-4 mb-8">Student Log In</h1>
+
+          <form onSubmit={handleStudentLogin} className="w-full max-w-xs bg-white rounded-3xl shadow-xl p-8 flex flex-col gap-5">
+            <input
+              type="text"
+              placeholder="Student ID"
+              value={studentId}
+              onChange={(e) => setStudentId(e.target.value)}
+              required
+              className="rounded-full border-2 border-primary/20 px-5 py-3 text-oxford focus:outline-none focus:border-primary transition-colors"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={studentPassword}
+              onChange={(e) => setStudentPassword(e.target.value)}
+              required
+              className="rounded-full border-2 border-primary/20 px-5 py-3 text-oxford focus:outline-none focus:border-primary transition-colors"
+            />
+            {studentError && <p className="text-accent text-sm text-center font-medium">{studentError}</p>}
+            <button
+              type="submit"
+              disabled={studentLoading}
+              className="rounded-full bg-primary text-white font-heading text-lg py-3 hover:bg-accent transition-colors disabled:opacity-60"
+            >
+              {studentLoading ? "Logging in..." : "Log in"}
+            </button>
+          </form>
         </div>
-
-        {error && (
-          <p className="text-accent text-sm text-center font-medium">{error}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-2 rounded-full bg-primary text-white font-heading text-lg py-3 hover:bg-accent transition-colors disabled:opacity-60"
-        >
-          {loading ? "Logging in..." : "Log in"}
-        </button>
-      </form>
+      </section>
     </main>
   );
 }
