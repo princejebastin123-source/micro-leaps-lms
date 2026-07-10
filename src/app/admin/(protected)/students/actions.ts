@@ -69,3 +69,41 @@ export async function bulkCreateStudentsAction(formData: FormData) {
   revalidatePath("/admin/students");
   return results;
 }
+
+export async function updateStudentAction(formData: FormData) {
+  const id = formData.get("id") as string;
+  const studentId = formData.get("studentId") as string;
+  const name = formData.get("name") as string;
+  const groupId = formData.get("groupId") as string;
+  const newPassword = formData.get("password") as string;
+
+  const existing = await prisma.student.findUnique({ where: { id } });
+  if (!existing) throw new Error("Student not found");
+
+  const admin = createAdminClient();
+
+  if (studentId.toLowerCase() !== existing.studentId.toLowerCase()) {
+    const newEmail = `${studentId.toLowerCase()}@students.microleaps.internal`;
+    const updatePayload: { email: string; password?: string } = { email: newEmail };
+    if (newPassword) updatePayload.password = newPassword;
+    const { error } = await admin.auth.admin.updateUserById(existing.authUserId, updatePayload);
+    if (error) throw new Error(error.message);
+  } else if (newPassword) {
+    const { error } = await admin.auth.admin.updateUserById(existing.authUserId, { password: newPassword });
+    if (error) throw new Error(error.message);
+  }
+
+  await prisma.student.update({ where: { id }, data: { studentId, name, groupId } });
+  revalidatePath("/admin/students");
+}
+
+export async function deleteStudentAction(formData: FormData) {
+  const id = formData.get("id") as string;
+  const authUserId = formData.get("authUserId") as string;
+
+  const admin = createAdminClient();
+  await admin.auth.admin.deleteUser(authUserId);
+  await prisma.student.delete({ where: { id } });
+
+  revalidatePath("/admin/students");
+}
