@@ -68,3 +68,51 @@ export async function getStudentRoadmap(studentId: string) {
     return { cycleNumber: cycle.number, subjects };
   });
 }
+
+export async function getCycleRoadmap(studentId: string, cycleNumber: number) {
+  const student = await prisma.student.findUnique({ where: { id: studentId } });
+  if (!student) return [];
+
+  const cycle = await prisma.cycle.findUnique({ where: { number: cycleNumber } });
+  if (!cycle) return [];
+
+  const groupCurricula = await prisma.groupCurriculum.findMany({
+    where: { groupId: student.groupId, cycleId: cycle.id },
+    include: {
+      subject: true,
+      lessons: {
+        orderBy: { orderIndex: "asc" },
+        include: { progress: { where: { studentId: student.id } } },
+      },
+    },
+  });
+
+  return groupCurricula.map((gc) => {
+    let previousCompleted = true;
+
+    const lessons = gc.lessons.map((lesson) => {
+      const progress = lesson.progress[0];
+      const isCompleted = progress?.status === "completed";
+      const isUnlocked = previousCompleted && !isCompleted;
+      previousCompleted = isCompleted;
+
+      if (isCompleted || isUnlocked) {
+        return {
+          id: lesson.id,
+          title: lesson.title,
+          status: isCompleted ? "completed" as const : "unlocked" as const,
+          description: lesson.description,
+          masteryGoalPct: lesson.masteryGoalPct,
+          videoUrl: lesson.videoUrl,
+          iDoUrl: lesson.iDoUrl,
+          weDoUrl: lesson.weDoUrl,
+          youDoUrl: lesson.youDoUrl,
+          bestScore: progress?.bestScore ?? null,
+        };
+      }
+      return { id: lesson.id, title: lesson.title, status: "locked" as const };
+    });
+
+    return { subjectName: gc.subject.name, lessons };
+  });
+}
