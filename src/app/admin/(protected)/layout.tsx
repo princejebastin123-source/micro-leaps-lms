@@ -9,7 +9,8 @@ export default async function AdminProtectedLayout({ children }: { children: Rea
   if (!user) redirect("/login");
 
   const teacher = await prisma.teacher.findUnique({ where: { authUserId: user.id } });
-  if (!teacher) redirect("/login");
+if (!teacher) redirect("/login");
+if (!teacher.isAdmin) redirect("/teacher");
 
   return (
     <div className="min-h-screen bg-background">

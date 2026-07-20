@@ -13,7 +13,7 @@ export default async function RootPage() {
     prisma.teacher.findUnique({ where: { authUserId: user.id } }),
   ]);
 
-  if (teacher) redirect("/admin");
+  if (teacher) redirect(teacher.isAdmin ? "/admin" : "/teacher");
   if (student) redirect("/dashboard");
 
   redirect("/login");

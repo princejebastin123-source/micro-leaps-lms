@@ -42,83 +42,76 @@ async function main() {
 
   const budding = await prisma.group.findUnique({ where: { name: "Budding" } });
 
-await prisma.student.upsert({
-  where: { studentId: "ML160" },
-  update: {},
-  create: {
-    studentId: "ML160",
-    name: "Prince",
-    authUserId: "50a3abb4-1df4-4450-ae85-87f23f428bb2",
-    groupId: budding!.id,
-  },
-});
-const cycle1 = await prisma.cycle.findUnique({ where: { number: 1 } });
-const reading = await prisma.subject.findUnique({ where: { name: "Reading Comprehension" } });
-const writing = await prisma.subject.findUnique({ where: { name: "Writing" } });
+  
 
-const readingCurriculum = await prisma.groupCurriculum.upsert({
-  where: {
-    groupId_cycleId_subjectId: {
+  const cycle1 = await prisma.cycle.findUnique({ where: { number: 1 } });
+  const reading = await prisma.subject.findUnique({ where: { name: "Reading Comprehension" } });
+  const writing = await prisma.subject.findUnique({ where: { name: "Writing" } });
+
+  const readingCurriculum = await prisma.groupCurriculum.upsert({
+    where: {
+      groupId_cycleId_subjectId: {
+        groupId: budding!.id,
+        cycleId: cycle1!.id,
+        subjectId: reading!.id,
+      },
+    },
+    update: {},
+    create: {
       groupId: budding!.id,
       cycleId: cycle1!.id,
       subjectId: reading!.id,
     },
-  },
-  update: {},
-  create: {
-    groupId: budding!.id,
-    cycleId: cycle1!.id,
-    subjectId: reading!.id,
-  },
-});
+  });
 
-const writingCurriculum = await prisma.groupCurriculum.upsert({
-  where: {
-    groupId_cycleId_subjectId: {
+  const writingCurriculum = await prisma.groupCurriculum.upsert({
+    where: {
+      groupId_cycleId_subjectId: {
+        groupId: budding!.id,
+        cycleId: cycle1!.id,
+        subjectId: writing!.id,
+      },
+    },
+    update: {},
+    create: {
       groupId: budding!.id,
       cycleId: cycle1!.id,
       subjectId: writing!.id,
     },
-  },
-  update: {},
-  create: {
-    groupId: budding!.id,
-    cycleId: cycle1!.id,
-    subjectId: writing!.id,
-  },
-});
+  });
 
-await prisma.lesson.createMany({
-  data: [
-    { groupCurriculumId: readingCurriculum.id, title: "Finding the Main Idea", orderIndex: 1, masteryGoalPct: 80 },
-    { groupCurriculumId: readingCurriculum.id, title: "Making Inferences", orderIndex: 2, masteryGoalPct: 80 },
-    { groupCurriculumId: readingCurriculum.id, title: "Author's Purpose", orderIndex: 3, masteryGoalPct: 80 },
-    { groupCurriculumId: writingCurriculum.id, title: "Writing a Topic Sentence", orderIndex: 1, masteryGoalPct: 80 },
-    { groupCurriculumId: writingCurriculum.id, title: "Supporting Details", orderIndex: 2, masteryGoalPct: 80 },
-  ],
-  skipDuplicates: true,
-});
+  await prisma.lesson.createMany({
+    data: [
+      { groupCurriculumId: readingCurriculum.id, title: "Finding the Main Idea", orderIndex: 1, masteryGoalPct: 80 },
+      { groupCurriculumId: readingCurriculum.id, title: "Making Inferences", orderIndex: 2, masteryGoalPct: 80 },
+      { groupCurriculumId: readingCurriculum.id, title: "Author's Purpose", orderIndex: 3, masteryGoalPct: 80 },
+      { groupCurriculumId: writingCurriculum.id, title: "Writing a Topic Sentence", orderIndex: 1, masteryGoalPct: 80 },
+      { groupCurriculumId: writingCurriculum.id, title: "Supporting Details", orderIndex: 2, masteryGoalPct: 80 },
+    ],
+    skipDuplicates: true,
+  });
 
-await prisma.teacher.upsert({
-  where: { email: "princejebastin123@gmail.com" },
-  update: {},
-  create: {
-    authUserId: "e7980e2d-6d51-4822-bb6d-1af26effcd1f",
-    name: "Prince Jebastin",
-    email: "princejebastin123@gmail.com",
-  },
-});
+  await prisma.teacher.upsert({
+    where: { email: "princejebastin123@gmail.com" },
+    update: { isAdmin: true },
+    create: {
+      authUserId: "e7980e2d-6d51-4822-bb6d-1af26effcd1f",
+      name: "Prince Jebastin",
+      email: "princejebastin123@gmail.com",
+      isAdmin: true,
+    },
+  });
 
-await prisma.teacher.upsert({
-  where: { email: "sakhi@seekhshala.org" },
-  update: {},
-  create: {
-    authUserId: "f2532e44-d831-40b7-bd2a-5c248e9bee0c",
-    name: "Sakhi Sinha",
-    email: "sakhi@seekhshala.org",
-  },
-});
-
+  await prisma.teacher.upsert({
+    where: { email: "sakhi@seekhshala.org" },
+    update: { isAdmin: true },
+    create: {
+      authUserId: "f2532e44-d831-40b7-bd2a-5c248e9bee0c",
+      name: "Sakhi Sinha",
+      email: "sakhi@seekhshala.org",
+      isAdmin: true,
+    },
+  });
 
   console.log("Seed data inserted successfully.");
 }
@@ -131,4 +124,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

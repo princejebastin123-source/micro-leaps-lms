@@ -107,3 +107,18 @@ export async function deleteStudentAction(formData: FormData) {
 
   revalidatePath("/admin/students");
 }
+
+export async function bulkDeleteStudentsAction(studentIds: string[]) {
+  const students = await prisma.student.findMany({ where: { id: { in: studentIds } } });
+  const admin = createAdminClient();
+  for (const s of students) {
+    await admin.auth.admin.deleteUser(s.authUserId);
+  }
+  await prisma.student.deleteMany({ where: { id: { in: studentIds } } });
+  revalidatePath("/admin/students");
+}
+
+export async function bulkAssignGroupAction(studentIds: string[], groupId: string) {
+  await prisma.student.updateMany({ where: { id: { in: studentIds } }, data: { groupId } });
+  revalidatePath("/admin/students");
+}

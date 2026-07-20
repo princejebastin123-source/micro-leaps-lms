@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { createStudentAction } from "./actions";
-import EditStudentModal from "@/components/EditStudentModal";
 import BulkStudentUpload from "@/components/BulkStudentUpload";
+import StudentsTable from "@/components/StudentsTable";
 
 export default async function StudentsPage() {
   const [students, groups] = await Promise.all([
@@ -32,23 +32,7 @@ export default async function StudentsPage() {
         <BulkStudentUpload />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-md p-6">
-        <h2 className="font-heading text-oxford mb-4">All students ({students.length})</h2>
-        <ul className="flex flex-col gap-2">
-  {students.map((s) => (
-    <li key={s.id} className="flex justify-between items-center text-sm border-b border-oxford/5 py-2">
-      <span className="text-oxford">{s.studentId} — {s.name}</span>
-      <div className="flex items-center gap-4">
-        <span className="text-oxford/50">{s.group.name}</span>
-        <EditStudentModal
-          student={{ id: s.id, studentId: s.studentId, name: s.name, groupId: s.groupId, authUserId: s.authUserId }}
-          groups={groups}
-        />
-      </div>
-    </li>
-  ))}
-</ul>
-      </div>
+      <StudentsTable students={students} groups={groups} />
     </main>
   );
 }

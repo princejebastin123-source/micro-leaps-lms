@@ -17,6 +17,7 @@ model Group {
   createdAt DateTime  @default(now())
   students  Student[]
   groupCurricula GroupCurriculum[]
+  teacherGroups TeacherGroup[]
 }
 
 model Cycle {
@@ -85,13 +86,7 @@ model StudentLessonProgress {
 
   @@unique([studentId, lessonId])
 }
-model Teacher {
-  id         String   @id @default(uuid())
-  authUserId String   @unique
-  name       String
-  email      String   @unique
-  createdAt  DateTime @default(now())
-}
+
 model AssessmentAttempt {
   id        String   @id @default(uuid())
   studentId String
@@ -102,4 +97,24 @@ model AssessmentAttempt {
   maxScore  Float
   passed    Boolean
   createdAt DateTime @default(now())
+}
+
+model Teacher {
+  id         String   @id @default(uuid())
+  authUserId String   @unique
+  name       String
+  email      String   @unique
+  isAdmin    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  groups     TeacherGroup[]
+}
+
+model TeacherGroup {
+  id        String  @id @default(uuid())
+  teacherId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+  groupId   String
+  group     Group   @relation(fields: [groupId], references: [id])
+
+  @@unique([teacherId, groupId])
 }
