@@ -26,14 +26,23 @@ export default function RoadmapCycle({ cycleNumber }: { cycleNumber: number }) {
   const [subjects, setSubjects] = useState<SubjectData[] | null>(null);
   const [loading, setLoading] = useState(false);
 
+  async function loadSubjects() {
+    const res = await fetch(`/api/roadmap/${cycleNumber}`);
+    const data = await res.json();
+    setSubjects(data.subjects);
+  }
+
   async function handleToggle(e: React.SyntheticEvent<HTMLDetailsElement>) {
     if (e.currentTarget.open && subjects === null && !loading) {
       setLoading(true);
-      const res = await fetch(`/api/roadmap/${cycleNumber}`);
-      const data = await res.json();
-      setSubjects(data.subjects);
+      await loadSubjects();
       setLoading(false);
     }
+  }
+
+  async function handleEngage(lessonId: string) {
+    await fetch(`/api/lessons/${lessonId}/engage`, { method: "POST" });
+    await loadSubjects();
   }
 
   return (
@@ -64,6 +73,17 @@ export default function RoadmapCycle({ cycleNumber }: { cycleNumber: number }) {
                   lesson.status === "completed" ? "Completed" :
                   lesson.bestScore !== null ? "Try again" : "Open";
 
+                const triggerField =
+                  lesson.status !== "unlocked" || lesson.youDoUrl
+                    ? null
+                    : lesson.videoUrl
+                    ? "video"
+                    : lesson.weDoUrl
+                    ? "weDo"
+                    : lesson.iDoUrl
+                    ? "iDo"
+                    : null;
+
                 return (
                   <div key={lesson.id} className="bg-white rounded-2xl p-4">
                     <p className="font-heading text-oxford mb-1">{lesson.title}</p>
@@ -87,17 +107,35 @@ export default function RoadmapCycle({ cycleNumber }: { cycleNumber: number }) {
                           <tr>
                             <td className="px-3 py-3 border-r border-oxford/5">
                               {lesson.status !== "locked" && lesson.videoUrl ? (
-                                <a href={lesson.videoUrl} target="_blank" className="underline text-primary">Click here</a>
+                                <a href={lesson.videoUrl}
+                                  target="_blank"
+                                  onClick={() => triggerField === "video" && handleEngage(lesson.id)}
+                                  className="underline text-primary"
+                                >
+                                  Click here
+                                </a>
                               ) : "—"}
                             </td>
                             <td className="px-3 py-3 border-r border-oxford/5">
                               {lesson.status !== "locked" && lesson.iDoUrl ? (
-                                <a href={lesson.iDoUrl} target="_blank" className="underline text-primary">Click here</a>
+                                <a href={lesson.iDoUrl}
+                                  target="_blank"
+                                  onClick={() => triggerField === "iDo" && handleEngage(lesson.id)}
+                                  className="underline text-primary"
+                                >
+                                  Click here
+                                </a>
                               ) : "—"}
                             </td>
                             <td className="px-3 py-3 border-r border-oxford/5">
                               {lesson.status !== "locked" && lesson.weDoUrl ? (
-                                <a href={lesson.weDoUrl} target="_blank" className="underline text-primary">Click here</a>
+                                <a href={lesson.weDoUrl}
+                                  target="_blank"
+                                  onClick={() => triggerField === "weDo" && handleEngage(lesson.id)}
+                                  className="underline text-primary"
+                                >
+                                  Click here
+                                </a>
                               ) : "—"}
                             </td>
                             <td className="px-3 py-3 border-r border-oxford/5">
