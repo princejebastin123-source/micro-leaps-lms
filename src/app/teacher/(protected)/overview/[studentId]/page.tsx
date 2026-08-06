@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
-import { getTeacherGroups, getStudentMasterySummary, getRecentAttempts } from "@/lib/class-overview";
+import { getStudentMasterySummary, getRecentAttempts } from "@/lib/class-overview";
+import { getAuthenticatedTeacher } from "@/lib/auth-helpers";
 
 export default async function StudentDetailPage({
   params,
@@ -14,23 +14,20 @@ export default async function StudentDetailPage({
   const { cycle: cycleParam } = await searchParams;
   const selectedCycle = cycleParam ? Number(cycleParam) : 1;
 
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const teacher = await prisma.teacher.findUnique({ where: { authUserId: user.id } });
+  const teacher = await getAuthenticatedTeacher();
   if (!teacher) return null;
 
-  const teacherGroups = await getTeacherGroups(teacher.id);
-  const groupIds = teacherGroups.map((g) => g.id);
+  const groupIds = teacher.groups.map((tg) => tg.groupId);
 
   const student = await prisma.student.findUnique({ where: { id: studentId }, include: { group: true } });
   if (!student || !groupIds.includes(student.groupId)) {
     redirect("/teacher/overview");
   }
 
-  const mastery = await getStudentMasterySummary(student.id, selectedCycle);
-  const attempts = await getRecentAttempts(student.id);
+  const [mastery, attempts] = await Promise.all([
+    getStudentMasterySummary(student.id, selectedCycle),
+    getRecentAttempts(student.id),
+  ]);
 
   return (
     <main>

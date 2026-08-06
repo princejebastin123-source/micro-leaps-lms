@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
-import { getTeacherGroups, getClassOverview, getCycleSubjects } from "@/lib/class-overview";
+import { getClassOverview, getCycleSubjects } from "@/lib/class-overview";
+import { getAuthenticatedTeacher } from "@/lib/auth-helpers";
 import OverviewFilters from "@/components/OverviewFilters";
 
 export default async function ClassOverviewPage({
@@ -11,14 +11,10 @@ export default async function ClassOverviewPage({
 }) {
   const { groupId: groupIdParam, cycle: cycleParam, subjectId: subjectIdParam } = await searchParams;
 
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const teacher = await prisma.teacher.findUnique({ where: { authUserId: user.id } });
+  const teacher = await getAuthenticatedTeacher();
   if (!teacher) return null;
 
-  const groups = await getTeacherGroups(teacher.id);
+  const groups = teacher.groups.map((tg) => tg.group);
   if (groups.length === 0) {
     return <p className="text-oxford/60">No class assigned to you yet.</p>;
   }
@@ -26,8 +22,10 @@ export default async function ClassOverviewPage({
   const selectedGroupId = groupIdParam && groups.some((g) => g.id === groupIdParam) ? groupIdParam : groups[0].id;
   const selectedCycle = cycleParam ? Number(cycleParam) : 1;
 
-  const cycles = await prisma.cycle.findMany({ orderBy: { number: "asc" } });
-  const cycleSubjects = await getCycleSubjects(selectedGroupId, selectedCycle);
+  const [cycles, cycleSubjects] = await Promise.all([
+    prisma.cycle.findMany({ orderBy: { number: "asc" } }),
+    getCycleSubjects(selectedGroupId, selectedCycle),
+  ]);
 
   const selectedSubjectId =
     subjectIdParam && cycleSubjects.some((s) => s.id === subjectIdParam)

@@ -1,15 +1,8 @@
-import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
+import { getAuthenticatedTeacher } from "@/lib/auth-helpers";
 
 export default async function ClassDetailsPage() {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const teacher = await prisma.teacher.findUnique({
-    where: { authUserId: user.id },
-    include: { groups: { include: { group: true } } },
-  });
+  const teacher = await getAuthenticatedTeacher();
   if (!teacher) return null;
 
   const groupIds = teacher.groups.map((tg) => tg.groupId);

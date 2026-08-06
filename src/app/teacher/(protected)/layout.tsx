@@ -1,14 +1,9 @@
 import { redirect } from "next/navigation";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
-import { prisma } from "@/lib/prisma";
+import { getAuthenticatedTeacher } from "@/lib/auth-helpers";
 import TeacherSidebar from "@/components/TeacherSidebar";
 
 export default async function TeacherProtectedLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-
-  const teacher = await prisma.teacher.findUnique({ where: { authUserId: user.id } });
+  const teacher = await getAuthenticatedTeacher();
   if (!teacher) redirect("/login");
 
   return (
