@@ -101,6 +101,9 @@ export async function deleteStudentAction(formData: FormData) {
   const id = formData.get("id") as string;
   const authUserId = formData.get("authUserId") as string;
 
+  await prisma.assessmentAttempt.deleteMany({ where: { studentId: id } });
+  await prisma.studentLessonProgress.deleteMany({ where: { studentId: id } });
+
   const admin = createAdminClient();
   await admin.auth.admin.deleteUser(authUserId);
   await prisma.student.delete({ where: { id } });
@@ -110,6 +113,10 @@ export async function deleteStudentAction(formData: FormData) {
 
 export async function bulkDeleteStudentsAction(studentIds: string[]) {
   const students = await prisma.student.findMany({ where: { id: { in: studentIds } } });
+
+  await prisma.assessmentAttempt.deleteMany({ where: { studentId: { in: studentIds } } });
+  await prisma.studentLessonProgress.deleteMany({ where: { studentId: { in: studentIds } } });
+
   const admin = createAdminClient();
   for (const s of students) {
     await admin.auth.admin.deleteUser(s.authUserId);
