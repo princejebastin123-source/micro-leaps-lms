@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
-import { getTeacherGroups, getClassOverview } from "@/lib/class-overview";
+import { getTeacherGroups, getClassOverview, getCycleSubjects } from "@/lib/class-overview";
 import OverviewFilters from "@/components/OverviewFilters";
 
 export default async function ClassOverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ groupId?: string; cycle?: string }>;
+  searchParams: Promise<{ groupId?: string; cycle?: string; subjectId?: string }>;
 }) {
-  const { groupId: groupIdParam, cycle: cycleParam } = await searchParams;
+  const { groupId: groupIdParam, cycle: cycleParam, subjectId: subjectIdParam } = await searchParams;
 
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -27,7 +27,16 @@ export default async function ClassOverviewPage({
   const selectedCycle = cycleParam ? Number(cycleParam) : 1;
 
   const cycles = await prisma.cycle.findMany({ orderBy: { number: "asc" } });
-  const { lessons, students } = await getClassOverview(selectedGroupId, selectedCycle);
+  const cycleSubjects = await getCycleSubjects(selectedGroupId, selectedCycle);
+
+  const selectedSubjectId =
+    subjectIdParam && cycleSubjects.some((s) => s.id === subjectIdParam)
+      ? subjectIdParam
+      : cycleSubjects[0]?.id ?? "";
+
+  const { lessons, students } = selectedSubjectId
+    ? await getClassOverview(selectedGroupId, selectedCycle, selectedSubjectId)
+    : { lessons: [], students: [] };
 
   return (
     <main>
@@ -36,11 +45,13 @@ export default async function ClassOverviewPage({
       <OverviewFilters
         groups={groups.map((g) => ({ id: g.id, label: g.name }))}
         cycles={cycles.map((c) => c.number)}
+        subjects={cycleSubjects.map((s) => ({ id: s.id, label: s.name }))}
         selectedGroupId={selectedGroupId}
         selectedCycle={selectedCycle}
+        selectedSubjectId={selectedSubjectId}
       />
 
-      {lessons.length === 0 ? (
+      {cycleSubjects.length === 0 ? (
         <p className="text-oxford/60">No lessons in this cycle yet.</p>
       ) : (
         <div className="bg-white rounded-2xl shadow-md p-4 overflow-x-auto">

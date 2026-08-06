@@ -28,17 +28,29 @@ export interface OverviewStudentRow {
   cells: OverviewCell[];
 }
 
-export async function getClassOverview(groupId: string, cycleNumber: number) {
+export async function getCycleSubjects(groupId: string, cycleNumber: number) {
+  const cycle = await prisma.cycle.findUnique({ where: { number: cycleNumber } });
+  if (!cycle) return [];
+
+  const groupCurricula = await prisma.groupCurriculum.findMany({
+    where: { groupId, cycleId: cycle.id },
+    include: { subject: true },
+    orderBy: { subject: { name: "asc" } },
+  });
+
+  return groupCurricula.map((gc) => gc.subject);
+}
+
+export async function getClassOverview(groupId: string, cycleNumber: number, subjectId: string) {
   const cycle = await prisma.cycle.findUnique({ where: { number: cycleNumber } });
   if (!cycle) return { lessons: [] as OverviewLesson[], students: [] as OverviewStudentRow[] };
 
   const groupCurricula = await prisma.groupCurriculum.findMany({
-    where: { groupId, cycleId: cycle.id },
+    where: { groupId, cycleId: cycle.id, subjectId },
     include: {
       subject: true,
       lessons: { orderBy: { orderIndex: "asc" } },
     },
-    orderBy: { subject: { name: "asc" } },
   });
 
   const lessons: OverviewLesson[] = groupCurricula.flatMap((gc) =>
