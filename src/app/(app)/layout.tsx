@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
 import Image from "next/image";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
+import { getAuthenticatedStudent } from "@/lib/auth-helpers";
 import SidebarNav from "@/components/SidebarNav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const student = await getAuthenticatedStudent();
+  if (!student) redirect("/login");
 
   return (
     <div className="min-h-screen bg-background relative">

@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
-import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
+import { getAuthenticatedStudent } from "@/lib/auth-helpers";
 
 export async function POST(request: Request, { params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params;
 
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const student = await prisma.student.findUnique({ where: { authUserId: user.id } });
-  if (!student) return NextResponse.json({ error: "Not a student" }, { status: 403 });
+  const student = await getAuthenticatedStudent();
+  if (!student) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
   if (!lesson) return NextResponse.json({ error: "Lesson not found" }, { status: 404 });

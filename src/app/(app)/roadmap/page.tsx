@@ -1,13 +1,9 @@
-import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { prisma } from "@/lib/prisma";
+import { getAuthenticatedStudent } from "@/lib/auth-helpers";
 import RoadmapCycle from "@/components/RoadmapCycle";
 
 export default async function RoadmapPage() {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const student = await prisma.student.findUnique({ where: { authUserId: user.id } });
+  const student = await getAuthenticatedStudent();
   if (!student) return null;
 
   const cycles = await prisma.cycle.findMany({ orderBy: { number: "asc" } });

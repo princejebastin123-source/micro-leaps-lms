@@ -1,17 +1,9 @@
-import { createServerSupabaseClient } from "@/lib/supabase-server";
-import { prisma } from "@/lib/prisma";
 import { getCycleStats } from "@/lib/cycle-stats";
+import { getAuthenticatedStudent } from "@/lib/auth-helpers";
 import CycleStatsView from "@/components/CycleStatsView";
 
 export default async function DashboardPage() {
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const student = await prisma.student.findUnique({
-    where: { authUserId: user.id },
-    include: { group: true },
-  });
+  const student = await getAuthenticatedStudent();
   if (!student) return null;
 
   const stats = await getCycleStats(student.id);
